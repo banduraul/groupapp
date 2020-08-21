@@ -8,4 +8,6 @@
     <string name="username">Username</string>
     <string name="create_account">Create Account</string>
     <string name="New_account">New Account</string>
+    <string name="create_group">Create Group</string>
+    <string name="join_group">Join Group</string>
 </resources>

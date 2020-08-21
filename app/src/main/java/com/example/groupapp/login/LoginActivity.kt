@@ -9,6 +9,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.*
 import com.example.groupapp.R
 import com.example.groupapp.databinding.ActivityLoginBinding
+import com.example.groupapp.loggedin.LoggedInActivity
 import com.example.groupapp.newAccount.NewAccountActivity
 
 class LoginActivity : AppCompatActivity(), LifecycleObserver {

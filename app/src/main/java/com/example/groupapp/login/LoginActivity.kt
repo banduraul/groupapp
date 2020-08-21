@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.*
 import com.example.groupapp.R
-import com.example.groupapp.ThirdActivity
+import com.example.groupapp.loggedin.LoggedInActivity
 import com.example.groupapp.databinding.ActivityLoginBinding
 import com.example.groupapp.newAccount.NewAccountActivity
 
@@ -51,7 +51,7 @@ class LoginActivity : AppCompatActivity(), LifecycleObserver {
         passwordObserver = Observer { passwordFlag = it != "" }
         statusObserver = Observer {
             if (it) {
-                    startActivity(Intent(this, ThirdActivity::class.java))
+                    startActivity(Intent(this, LoggedInActivity::class.java))
             }
         }
         errorObserver = Observer { Toast.makeText(this, viewModel.responseErrorMessageLiveData.value!!, Toast.LENGTH_SHORT).show() }

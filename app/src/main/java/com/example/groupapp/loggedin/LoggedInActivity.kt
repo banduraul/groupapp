@@ -1,18 +1,21 @@
 package com.example.groupapp.loggedin
 
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.*
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.groupapp.R
-import com.example.groupapp.dataClasses.Group
 import com.example.groupapp.createGroup.CreateGroupActivity
+import com.example.groupapp.dataClasses.Group
 import com.google.firebase.auth.FirebaseAuth
 
 class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
@@ -20,6 +23,8 @@ class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
     private lateinit var noGroupsTextView: TextView
     private lateinit var viewModel: LoggedInViewModel
     private lateinit var groupListObserver: Observer<ArrayList<Group>>
+    private lateinit var joinGroupStatusObserver: Observer<Boolean>
+    private lateinit var joinGroupErrorMessageObserver: Observer<String>
     private lateinit var adapter: GroupAdapter
     private lateinit var createGroupBtn: Button
     private lateinit var joinGroupBtn: Button
@@ -43,7 +48,24 @@ class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
         createGroupBtn.setOnClickListener { startActivity(Intent(this, CreateGroupActivity::class.java)) }
 
         joinGroupBtn = findViewById(R.id.buttonJoinGroup)
-        joinGroupBtn.setOnClickListener { Toast.makeText(this, "You want to join a createGroup!", Toast.LENGTH_SHORT).show() }
+        joinGroupBtn.setOnClickListener {
+            val groupNameEditText = EditText(this)
+            groupNameEditText.inputType = InputType.TYPE_CLASS_TEXT
+            val alertDialog = AlertDialog.Builder(this)
+                .setTitle("Insert the id of the group you want to join")
+                .setView(groupNameEditText)
+                .setPositiveButton("Join") { _, _ -> }.create()
+            alertDialog.show()
+            alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val text = groupNameEditText.text.toString().trim()
+                if (text != "") {
+                    viewModel.joinGroup(text)
+                    alertDialog.dismiss()
+                } else {
+                    Toast.makeText(this, "Group id can't be empty!", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     @OnLifecycleEvent(Lifecycle.Event.ON_CREATE)
@@ -56,13 +78,23 @@ class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
                 noGroupsTextView.visibility = View.INVISIBLE
             }
         }
+        joinGroupStatusObserver = Observer {
+            if (it) {
+                Toast.makeText(this, "You have joined the group successfully!", Toast.LENGTH_SHORT).show()
+            }
+        }
+        joinGroupErrorMessageObserver = Observer { Toast.makeText(this, viewModel.joinGroupErrorMessageLiveData.value!!, Toast.LENGTH_SHORT).show() }
 
         viewModel.groupListLiveData.observe(this, groupListObserver)
+        viewModel.joinGroupStatusLiveData.observe(this, joinGroupStatusObserver)
+        viewModel.joinGroupErrorMessageLiveData.observe(this, joinGroupErrorMessageObserver)
     }
 
     @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY)
     fun removeObservers() {
         viewModel.groupListLiveData.removeObserver(groupListObserver)
+        viewModel.joinGroupStatusLiveData.removeObserver(joinGroupStatusObserver)
+        viewModel.joinGroupErrorMessageLiveData.removeObserver(joinGroupErrorMessageObserver)
     }
 
     override fun onBackPressed() {

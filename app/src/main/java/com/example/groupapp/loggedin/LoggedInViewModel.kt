@@ -12,6 +12,71 @@ import com.google.firebase.firestore.FirebaseFirestore
 class LoggedInViewModel : ViewModel() {
     private lateinit var firestore: FirebaseFirestore
     val groupListLiveData = MutableLiveData<ArrayList<Group>>(ArrayList())
+    val joinGroupStatusLiveData = MutableLiveData<Boolean>()
+    val joinGroupErrorMessageLiveData = MutableLiveData<String>()
+
+    fun joinGroup(id: String) {
+        firestore = FirebaseFirestore.getInstance()
+        firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).get().addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                task.result?.let { snapshot ->
+                    snapshot.toObject(User::class.java)?.let { user1 ->
+                        if (id in user1.listOfGroups) {
+                            joinGroupStatusLiveData.postValue(false)
+                            joinGroupErrorMessageLiveData.postValue("You already belong to this group!")
+                        } else {
+                            firestore.collection("groups").whereEqualTo("id", id).get().addOnCompleteListener { collectionTask ->
+                                if (collectionTask.isSuccessful) {
+                                    collectionTask.result?.let { querySnapshot ->
+                                        if (querySnapshot.isEmpty) {
+                                            joinGroupStatusLiveData.postValue(false)
+                                            joinGroupErrorMessageLiveData.postValue("There is no group with the id you provided!")
+                                        } else {
+                                            for (dc in querySnapshot.documents) {
+                                                dc.toObject(Group::class.java)?.let { group ->
+                                                    group.users.add(FirebaseAuth.getInstance().currentUser!!.uid.substring(0, 6))
+                                                    firestore.collection("groups").document(dc.id).set(group).addOnCompleteListener { anotherTask ->
+                                                        if (anotherTask.isSuccessful) {
+                                                            firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).get().addOnCompleteListener { userTask ->
+                                                                if (userTask.isSuccessful) {
+                                                                    userTask.result?.let { documentSnapshot ->
+                                                                        documentSnapshot.toObject(User::class.java)?.let { user ->
+                                                                            user.listOfGroups.add(id)
+                                                                            firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).set(user).addOnCompleteListener { secondUserTask ->
+                                                                                if (secondUserTask.isSuccessful) {
+                                                                                    joinGroupStatusLiveData.postValue(true)
+                                                                                } else {
+                                                                                    joinGroupStatusLiveData.postValue(false)
+                                                                                    userTask.exception?.let { joinGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                } else {
+                                                                    joinGroupStatusLiveData.postValue(false)
+                                                                    userTask.exception?.let { joinGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                                                }
+                                                            }
+                                                        } else {
+                                                            joinGroupStatusLiveData.postValue(false)
+                                                            anotherTask.exception?.let { joinGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    joinGroupStatusLiveData.postValue(false)
+                                    collectionTask.exception?.let { joinGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     private fun registerGroupLiveListener() {
         firestore = FirebaseFirestore.getInstance()
@@ -27,20 +92,41 @@ class LoggedInViewModel : ViewModel() {
                         DocumentChange.Type.ADDED -> {
                             if (dc.document.id == userUUID) {
                                 val user = dc.document.toObject(User::class.java)
-                                groupList.addAll(user.listOfGroups)
+                                for (id in user.listOfGroups) {
+                                    firestore.collection("groups").whereEqualTo("id", id).get().addOnCompleteListener { groupTask ->
+                                        if (groupTask.isSuccessful) {
+                                            groupTask.result?.let { querySnapshot ->
+                                                for (doc in querySnapshot.documents) {
+                                                    doc.toObject(Group::class.java)?.let { group -> groupList.add(group) }
+                                                }
+                                                groupListLiveData.postValue(groupList)
+                                            }
+                                        }
+                                    }
+                                }
                             }
 
                         }
                         DocumentChange.Type.MODIFIED -> {
                             if (dc.document.id == userUUID) {
                                 val user = dc.document.toObject(User::class.java)
-                                groupList.addAll(user.listOfGroups)
+                                for (id in user.listOfGroups) {
+                                    firestore.collection("groups").whereEqualTo("id", id).get().addOnCompleteListener { groupTask ->
+                                        if (groupTask.isSuccessful) {
+                                            groupTask.result?.let { querySnapshot ->
+                                                for (doc in querySnapshot.documents) {
+                                                    doc.toObject(Group::class.java)?.let { group -> groupList.add(group) }
+                                                }
+                                                groupListLiveData.postValue(groupList)
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                         DocumentChange.Type.REMOVED -> Log.d("GROUP_REMOVED", dc.document.toString())
                     }
                 }
-                groupListLiveData.postValue(groupList)
             }
         }
     }

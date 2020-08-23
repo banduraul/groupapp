@@ -27,7 +27,8 @@ class NewAccountViewModel: ViewModel() {
                                     User(
                                         username = userNameLiveData.value!!,
                                         email = emailLiveData.value!!,
-                                        password = passwordLiveData.value!!
+                                        password = passwordLiveData.value!!,
+                                        id = authTask.result!!.user!!.uid.substring(0, 6)
                                         )
                                 val userId = authTask.result!!.user!!.uid
 

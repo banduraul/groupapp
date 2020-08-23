@@ -26,8 +26,8 @@ class CreateGroupViewModel: ViewModel() {
                             id = uniqueId.substring(0, 6)
                     )
                     documentSnapshot.toObject(User::class.java)?.let { user ->
-                        group.users.add(user)
-                        user.listOfGroups.add(group)
+                        group.users.add(user.id)
+                        user.listOfGroups.add(group.id)
                         firestore.collection("groups").document(uniqueId).set(group).addOnCompleteListener { collectionTask ->
                             if (collectionTask.isSuccessful) {
                                 firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).set(user).addOnCompleteListener { userTask1 ->

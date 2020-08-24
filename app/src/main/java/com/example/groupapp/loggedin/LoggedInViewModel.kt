@@ -8,12 +8,54 @@ import com.example.groupapp.dataClasses.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
+import java.util.*
+import kotlin.collections.ArrayList
 
 class LoggedInViewModel : ViewModel() {
     private lateinit var firestore: FirebaseFirestore
     val groupListLiveData = MutableLiveData<ArrayList<Group>>(ArrayList())
     val joinGroupStatusLiveData = MutableLiveData<Boolean>()
     val joinGroupErrorMessageLiveData = MutableLiveData<String>()
+    val createGroupStatusLiveData = MutableLiveData<Boolean>()
+    val createGroupErrorMessageLiveData = MutableLiveData<String>()
+
+    fun createGroup(name: String) {
+        firestore = FirebaseFirestore.getInstance()
+        firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).get().addOnCompleteListener { userTask ->
+            if (userTask.isSuccessful) {
+                userTask.result?.let { documentSnapshot ->
+                    val uniqueId = UUID.randomUUID().toString().replace("-", "")
+                    val group =
+                        Group(
+                            name = name,
+                            id = uniqueId.substring(0, 6)
+                        )
+                    documentSnapshot.toObject(User::class.java)?.let { user ->
+                        group.users.add(user.id)
+                        user.listOfGroups.add(group.id)
+                        firestore.collection("groups").document(uniqueId).set(group).addOnCompleteListener { collectionTask ->
+                            if (collectionTask.isSuccessful) {
+                                firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).set(user).addOnCompleteListener { userTask1 ->
+                                    if (userTask1.isSuccessful) {
+                                        createGroupStatusLiveData.postValue(true)
+                                    } else {
+                                        createGroupStatusLiveData.postValue(false)
+                                        userTask1.exception?.let { createGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                    }
+                                }
+                            } else {
+                                createGroupStatusLiveData.postValue(false)
+                                collectionTask.exception?.let { createGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                            }
+                        }
+                    }
+                }
+            } else {
+                createGroupStatusLiveData.postValue(false)
+                userTask.exception?.let { createGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+            }
+        }
+    }
 
     fun joinGroup(id: String) {
         firestore = FirebaseFirestore.getInstance()

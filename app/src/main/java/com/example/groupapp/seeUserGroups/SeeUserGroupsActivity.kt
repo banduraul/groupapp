@@ -1,4 +1,4 @@
-package com.example.groupapp.loggedin
+package com.example.groupapp.seeUserGroups
 
 import android.os.Bundle
 import android.text.InputType
@@ -16,10 +16,10 @@ import com.example.groupapp.R
 import com.example.groupapp.dataClasses.Group
 import com.google.firebase.auth.FirebaseAuth
 
-class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
+class SeeUserGroupsActivity : AppCompatActivity(), LifecycleObserver {
     private lateinit var groupsRecyclerView: RecyclerView
     private lateinit var noGroupsTextView: TextView
-    private lateinit var viewModel: LoggedInViewModel
+    private lateinit var viewModel: SeeUserGroupsViewModel
     private lateinit var groupListObserver: Observer<ArrayList<Group>>
     private lateinit var joinGroupStatusObserver: Observer<Boolean>
     private lateinit var joinGroupErrorMessageObserver: Observer<String>
@@ -31,11 +31,11 @@ class LoggedInActivity : AppCompatActivity(), LifecycleObserver {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_logged_in)
+        setContentView(R.layout.activity_see_user_groups)
 
         lifecycle.addObserver(this)
 
-        viewModel = ViewModelProvider(this).get(LoggedInViewModel::class.java)
+        viewModel = ViewModelProvider(this).get(SeeUserGroupsViewModel::class.java)
 
         groupsRecyclerView = findViewById(R.id.userGroups_recyclerview)
         groupsRecyclerView.layoutManager = LinearLayoutManager(this)

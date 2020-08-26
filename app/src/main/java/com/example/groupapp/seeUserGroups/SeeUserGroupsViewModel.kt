@@ -1,4 +1,4 @@
-package com.example.groupapp.loggedin
+package com.example.groupapp.seeUserGroups
 
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
@@ -11,7 +11,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.util.*
 import kotlin.collections.ArrayList
 
-class LoggedInViewModel : ViewModel() {
+class SeeUserGroupsViewModel : ViewModel() {
     private lateinit var firestore: FirebaseFirestore
     val groupListLiveData = MutableLiveData<ArrayList<Group>>(ArrayList())
     val joinGroupStatusLiveData = MutableLiveData<Boolean>()

@@ -10,7 +10,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity android:name=".createGroup.CreateGroupActivity"></activity>
-        <activity android:name=".loggedin.LoggedInActivity" />
+        <activity android:name=".seeUserGroups.SeeUserGroupsActivity" />
         <activity android:name=".newAccount.NewAccountActivity" />
         <activity android:name=".login.LoginActivity">
             <intent-filter>

@@ -41,7 +41,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="68dp"
-        tools:context=".loggedin.LoggedInActivity">
+        tools:context=".seeUserGroups.SeeUserGroupsActivity">
 
         <FrameLayout
             android:id="@+id/frameLayout"

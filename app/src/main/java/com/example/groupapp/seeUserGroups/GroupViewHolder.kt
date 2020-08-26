@@ -1,4 +1,4 @@
-package com.example.groupapp.loggedin
+package com.example.groupapp.seeUserGroups
 
 import android.view.View
 import android.widget.TextView

@@ -6,8 +6,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.groupapp.R
 import com.example.groupapp.dataClasses.Group
 
-class GroupAdapter : RecyclerView.Adapter<GroupViewHolder>() {
+class GroupAdapter(private val clickListener: GroupsListClickListener) : RecyclerView.Adapter<GroupViewHolder>() {
     private val groups: ArrayList<Group> = ArrayList()
+
+    interface GroupsListClickListener {
+        fun groupItemClicked(group: Group)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupViewHolder {
        val view = LayoutInflater.from(parent.context)
@@ -18,6 +22,7 @@ class GroupAdapter : RecyclerView.Adapter<GroupViewHolder>() {
     override fun onBindViewHolder(holder: GroupViewHolder, position: Int) {
         holder.groupPositionTextView.text = (position + 1).toString()
         holder.groupInfoTextView.text = groups[position].name
+        holder.itemView.setOnClickListener { clickListener.groupItemClicked(groups[position]) }
     }
 
     override fun getItemCount(): Int {

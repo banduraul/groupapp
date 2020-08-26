@@ -1,5 +1,6 @@
 package com.example.groupapp.seeUserGroups
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -14,9 +15,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.groupapp.R
 import com.example.groupapp.dataClasses.Group
+import com.example.groupapp.group.GroupActivity
 import com.google.firebase.auth.FirebaseAuth
 
-class SeeUserGroupsActivity : AppCompatActivity(), LifecycleObserver {
+class SeeUserGroupsActivity : AppCompatActivity(), GroupAdapter.GroupsListClickListener, LifecycleObserver {
     private lateinit var groupsRecyclerView: RecyclerView
     private lateinit var noGroupsTextView: TextView
     private lateinit var viewModel: SeeUserGroupsViewModel
@@ -39,7 +41,7 @@ class SeeUserGroupsActivity : AppCompatActivity(), LifecycleObserver {
 
         groupsRecyclerView = findViewById(R.id.userGroups_recyclerview)
         groupsRecyclerView.layoutManager = LinearLayoutManager(this)
-        adapter = GroupAdapter()
+        adapter = GroupAdapter(this)
         groupsRecyclerView.adapter = adapter
 
         noGroupsTextView = findViewById(R.id.noGroupsTextView)
@@ -127,5 +129,11 @@ class SeeUserGroupsActivity : AppCompatActivity(), LifecycleObserver {
     override fun onBackPressed() {
         super.onBackPressed()
         FirebaseAuth.getInstance().signOut()
+    }
+
+    override fun groupItemClicked(group: Group) {
+        val intent = Intent(this, GroupActivity::class.java)
+        intent.putExtra("GROUP_INFO", group)
+        startActivity(intent)
     }
 }

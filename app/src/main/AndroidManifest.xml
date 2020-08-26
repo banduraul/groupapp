@@ -9,7 +9,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name=".createGroup.CreateGroupActivity"></activity>
+        <activity android:name=".group.GroupActivity"></activity>
+        <activity android:name=".createGroup.CreateGroupActivity" />
         <activity android:name=".seeUserGroups.SeeUserGroupsActivity" />
         <activity android:name=".newAccount.NewAccountActivity" />
         <activity android:name=".login.LoginActivity">

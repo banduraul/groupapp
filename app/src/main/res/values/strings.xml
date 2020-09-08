@@ -13,4 +13,7 @@
     <string name="you_don_t_belong_to_any_group">You don\'t belong to any group!</string>
     <string name="name">Name</string>
     <string name="your_groups">Your groups</string>
+    <string name="there_are_no_messages">There are no messages!</string>
+    <string name="type_your_message">Type your message</string>
+    <string name="send">Send</string>
 </resources>

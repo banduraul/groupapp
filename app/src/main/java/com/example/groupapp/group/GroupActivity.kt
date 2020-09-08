@@ -34,7 +34,11 @@ class GroupActivity : AppCompatActivity(), GroupAdapter.GroupsListClickListener 
 
     override fun groupItemClicked(position: Int) {
         when(position) {
-            0 -> startActivity(Intent(this, LiveChatActivity::class.java))
+            0 -> {
+                val intent = Intent(this, LiveChatActivity::class.java)
+                intent.putExtra("GROUP_INFO", group)
+                startActivity(intent)
+            }
             else -> Toast.makeText(this, position.toString(), Toast.LENGTH_SHORT).show()
         }
     }

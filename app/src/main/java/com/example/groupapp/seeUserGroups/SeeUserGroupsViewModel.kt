@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.groupapp.dataClasses.Group
+import com.example.groupapp.dataClasses.ListOfMessages
 import com.example.groupapp.dataClasses.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentChange
@@ -37,7 +38,14 @@ class SeeUserGroupsViewModel : ViewModel() {
                             if (collectionTask.isSuccessful) {
                                 firestore.collection("users").document(FirebaseAuth.getInstance().currentUser!!.uid).set(user).addOnCompleteListener { userTask1 ->
                                     if (userTask1.isSuccessful) {
-                                        createGroupStatusLiveData.postValue(true)
+                                        firestore.collection("messages").document("${group.id} - messages").set(ListOfMessages()).addOnCompleteListener { messagesTask ->
+                                            if (messagesTask.isSuccessful) {
+                                                createGroupStatusLiveData.postValue(true)
+                                            } else {
+                                                createGroupStatusLiveData.postValue(false)
+                                                messagesTask.exception?.let { createGroupErrorMessageLiveData.postValue(it.localizedMessage) }
+                                            }
+                                        }
                                     } else {
                                         createGroupStatusLiveData.postValue(false)
                                         userTask1.exception?.let { createGroupErrorMessageLiveData.postValue(it.localizedMessage) }

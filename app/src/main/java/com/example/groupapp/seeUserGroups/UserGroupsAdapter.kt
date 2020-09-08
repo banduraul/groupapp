@@ -6,9 +6,9 @@ import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.groupapp.R
 import com.example.groupapp.dataClasses.Group
-import com.example.groupapp.databinding.GroupViewHolderBinding
+import com.example.groupapp.databinding.UserGroupsViewHolderBinding
 
-class GroupAdapter(private val clickListener: GroupsListClickListener) : RecyclerView.Adapter<GroupAdapter.GroupViewHolder>() {
+class UserGroupsAdapter(private val clickListener: GroupsListClickListener) : RecyclerView.Adapter<UserGroupsAdapter.GroupViewHolder>() {
     private val groups: ArrayList<Group> = ArrayList()
 
     interface GroupsListClickListener {
@@ -16,8 +16,8 @@ class GroupAdapter(private val clickListener: GroupsListClickListener) : Recycle
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GroupViewHolder {
-        val viewHolderBinding = DataBindingUtil.inflate<GroupViewHolderBinding>(
-            LayoutInflater.from(parent.context), R.layout.group_view_holder, parent, false)
+        val viewHolderBinding = DataBindingUtil.inflate<UserGroupsViewHolderBinding>(
+            LayoutInflater.from(parent.context), R.layout.user_groups_view_holder, parent, false)
         return GroupViewHolder(viewHolderBinding)
     }
 
@@ -35,7 +35,7 @@ class GroupAdapter(private val clickListener: GroupsListClickListener) : Recycle
         notifyDataSetChanged()
     }
 
-    inner class GroupViewHolder(private val binding: GroupViewHolderBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class GroupViewHolder(private val binding: UserGroupsViewHolderBinding) : RecyclerView.ViewHolder(binding.root) {
         private lateinit var group: Group
 
         fun init(groupNumber: String, group: Group) {

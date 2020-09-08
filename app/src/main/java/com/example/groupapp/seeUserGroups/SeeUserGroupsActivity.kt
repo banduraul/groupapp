@@ -18,7 +18,7 @@ import com.example.groupapp.dataClasses.Group
 import com.example.groupapp.group.GroupActivity
 import com.google.firebase.auth.FirebaseAuth
 
-class SeeUserGroupsActivity : AppCompatActivity(), GroupAdapter.GroupsListClickListener, LifecycleObserver {
+class SeeUserGroupsActivity : AppCompatActivity(), UserGroupsAdapter.GroupsListClickListener, LifecycleObserver {
     private lateinit var groupsRecyclerView: RecyclerView
     private lateinit var noGroupsTextView: TextView
     private lateinit var viewModel: SeeUserGroupsViewModel
@@ -27,7 +27,7 @@ class SeeUserGroupsActivity : AppCompatActivity(), GroupAdapter.GroupsListClickL
     private lateinit var joinGroupErrorMessageObserver: Observer<String>
     private lateinit var createGroupStatusObserver: Observer<Boolean>
     private lateinit var createGroupErrorMessageObserver: Observer<String>
-    private lateinit var adapter: GroupAdapter
+    private lateinit var adapter: UserGroupsAdapter
     private lateinit var createGroupBtn: Button
     private lateinit var joinGroupBtn: Button
 
@@ -41,7 +41,7 @@ class SeeUserGroupsActivity : AppCompatActivity(), GroupAdapter.GroupsListClickL
 
         groupsRecyclerView = findViewById(R.id.userGroups_recyclerview)
         groupsRecyclerView.layoutManager = LinearLayoutManager(this)
-        adapter = GroupAdapter(this)
+        adapter = UserGroupsAdapter(this)
         groupsRecyclerView.adapter = adapter
 
         noGroupsTextView = findViewById(R.id.noGroupsTextView)

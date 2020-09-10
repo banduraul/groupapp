@@ -1,11 +1,13 @@
 package com.example.groupapp.liveChat
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.groupapp.dataClasses.ListOfMessages
 import com.example.groupapp.dataClasses.Message
 import com.example.groupapp.dataClasses.User
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 
 class ChatViewModel : ViewModel() {
@@ -48,5 +50,34 @@ class ChatViewModel : ViewModel() {
                 userTask.exception?.let { sendMessageErrorMessageLiveData.postValue(it.localizedMessage) }
             }
         }
+    }
+
+    private fun registerChatLiveListener() {
+        firestore = FirebaseFirestore.getInstance()
+        firestore.collection("messages").addSnapshotListener { value, error ->
+            if (error != null) {
+                Log.w("MESSAGE_DATA_ERROR", error.localizedMessage!!)
+            }
+            value?.let {
+                val messageList = ArrayList<Message>()
+                for (dc in it.documentChanges) {
+                    if (dc.document.id == "${group.id} - messages") {
+                        when(dc.type) {
+                            DocumentChange.Type.ADDED, DocumentChange.Type.MODIFIED -> {
+                                dc.document.toObject(ListOfMessages::class.java).let { listOfMessages ->
+                                    messageList.addAll(listOfMessages.messages)
+                                    messageListLiveData.postValue(messageList)
+                                }
+                            }
+                            DocumentChange.Type.REMOVED -> Log.d("MESSAGE REMOVED", dc.document.toString())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    init {
+        registerChatLiveListener()
     }
 }

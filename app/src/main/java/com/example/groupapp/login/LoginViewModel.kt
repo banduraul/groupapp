@@ -2,9 +2,7 @@ package com.example.groupapp.login
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.example.groupapp.dataClasses.User
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
 
 class LoginViewModel: ViewModel() {
     val emailLiveData = MutableLiveData<String>()
